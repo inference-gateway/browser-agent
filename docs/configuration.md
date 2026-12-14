@@ -89,10 +89,16 @@ works with `chromium` and `lightpanda`; Playwright cannot drive `firefox` or
 startup.
 
 ```sh
-# a Chrome started with --remote-debugging-port, a browser pod, a hosted service
-docker run -e BROWSER_CDP_URL=ws://chrome.internal:9222 \
+# a Chrome started with --remote-debugging-port
+docker run -e BROWSER_CDP_URL=http://10.0.0.5:9222 \
   ghcr.io/inference-gateway/browser-agent:latest
 ```
+
+For Chrome, use `http://` with an IP address. Playwright then looks up the full
+WebSocket URL itself, while a bare `ws://host:9222` returns a 404 and Chrome
+refuses DNS hostnames. Chrome listens on `127.0.0.1` only, so forward the port to
+reach it from another machine. If a hosted service gives you a full `ws://` or
+`wss://` URL, use it as is.
 
 No local browser is installed when a CDP URL is set, and the endpoint is dialled
 once at startup so an unreachable one fails immediately rather than on the first
